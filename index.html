@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A5FAF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="E-Recipe"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>E-Recipe</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0A5FAF;font:600 15px/1.5 -apple-system,system-ui,sans-serif;color:#fff;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+iframe{flex:1;width:100%;border:0;background:#0A5FAF;min-height:0}
+#buka{position:fixed;inset:0;background:#0A5FAF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:32px}#buka img{width:148px;height:148px}
+button{font:inherit;border:0;border-radius:24px;padding:12px 24px;background:#fff;color:#0A5FAF;cursor:pointer}
+#pasang{background:#fff;color:#17314F;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;font-size:14px;font-weight:500}#pasang img{width:42px;height:42px}#pasang p{margin:0;flex:1}#pasang button{background:#e6f0fa;padding:9px 16px}
+[hidden]{display:none!important}
+</style></head><body>
+<iframe id="app" title="E-Recipe" allow="autoplay; screen-wake-lock"></iframe>
+<div id="buka"><img src="ikon-512.png" alt=""><div id="ket">Membuka E-Recipe</div><button id="ulang" hidden>Coba lagi</button></div>
+<div id="pasang" hidden><img src="ikon-192.png" alt=""><p>Pasang di layar utama: ketuk tombol <b>Bagikan</b>, lalu <b>Tambah ke Layar Utama</b>.</p><button id="nanti">Tutup</button></div>
+<script>
+(function () {
+  var ALAMAT = 'https://script.google.com/macros/s/AKfycbyya_W6wnQY89QeGPwBEl4ORMqZjlKLzF_E-bxSW3QsPyx2772MUNV8Xch7n5a8UYyG/exec', el = function (i) { return document.getElementById(i); }, f = el('app'), siap = false, tunggu;
+  function kunci(k) { return typeof k === 'string' && /^er_[a-z]{1,20}$/.test(k); }
+  function buka() {
+    siap = false; el('buka').hidden = false; el('ulang').hidden = true; el('ket').textContent = 'Membuka E-Recipe'; clearTimeout(tunggu);
+    if (navigator.onLine === false) return gagal('Tidak ada koneksi. Periksa internet, lalu coba lagi.');
+    tunggu = setTimeout(function () { if (!siap) gagal('Belum terbuka. Periksa internet, lalu coba lagi.'); }, 25000); f.src = ALAMAT;
+  }
+  function gagal(t) { el('ket').textContent = t; el('ulang').hidden = false; }
+  /* sesi login disimpan di sini, supaya tidak login ulang saat versi aplikasi berganti */
+  window.addEventListener('message', function (e) {
+    var d = e.data; if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !d || typeof d.er !== 'string') return;
+    if (d.er === 'minta') { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (kunci(k)) o[k] = localStorage.getItem(k); } } catch (x) { } e.source.postMessage({ er: 'isi', isi: o }, e.origin); siap = true; clearTimeout(tunggu); el('buka').hidden = true; }
+    if (d.er === 'simpan' && kunci(d.k) && typeof d.v === 'string' && d.v.length < 100000) try { localStorage.setItem(d.k, d.v); } catch (x) { }
+  });
+  el('ulang').onclick = buka; buka();
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), pasang = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (ios && !pasang) el('pasang').hidden = false; el('nanti').onclick = function () { el('pasang').hidden = true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
+})();
+</script></body></html>
