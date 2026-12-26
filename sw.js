@@ -1,4 +1,4 @@
-var N = 'e-recipe-1', F = ['./', 'manifest.webmanifest', 'ikon-192.png'];
+var N = 'e-recipe-2', F = ['./', 'manifest.webmanifest', 'ikon-192.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(N).then(function (c) { return c.addAll(F); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x !== N; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
